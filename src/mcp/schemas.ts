@@ -10,6 +10,13 @@ export type ToolDefinition = {
     required?: readonly string[];
     additionalProperties?: boolean;
   };
+  annotations?: {
+    title: string;
+    readOnlyHint: boolean;
+    destructiveHint: boolean;
+    idempotentHint: boolean;
+    openWorldHint: boolean;
+  };
 };
 
 /** Every project-scoped tool's optional `project` argument — see `PROJECT_ARG_DESCRIPTION`. */
@@ -57,6 +64,13 @@ export const TOOL_PINSAY_LIST_COMMENTS = {
     },
     additionalProperties: false,
   },
+  annotations: {
+    title: 'List comments',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_GET_QUEUE = {
@@ -86,6 +100,13 @@ export const TOOL_PINSAY_GET_QUEUE = {
     },
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Get the apply queue',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_GET_COMMENT = {
@@ -114,6 +135,13 @@ export const TOOL_PINSAY_GET_COMMENT = {
     required: ['number'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Get a comment',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_GET_STEP_SEQUENCE = {
@@ -136,6 +164,13 @@ export const TOOL_PINSAY_GET_STEP_SEQUENCE = {
     },
     required: ['number'],
     additionalProperties: false,
+  },
+  annotations: {
+    title: 'Get a recorded step sequence',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
   },
 } as const;
 
@@ -206,6 +241,13 @@ export const TOOL_PINSAY_MARK_APPLIED = {
     required: ['number', 'reply'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Mark a comment applied',
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_COMMIT_AND_MARK = {
@@ -257,6 +299,13 @@ export const TOOL_PINSAY_COMMIT_AND_MARK = {
     required: ['numbers', 'reply'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Commit and mark comments applied',
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_REPLY = {
@@ -298,6 +347,13 @@ export const TOOL_PINSAY_REPLY = {
     required: ['number', 'body'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Reply to a comment',
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_SET_STATUS = {
@@ -326,6 +382,13 @@ export const TOOL_PINSAY_SET_STATUS = {
     required: ['number', 'status'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Set a comment\'s status',
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_RESOLVE_SOURCE = {
@@ -347,6 +410,13 @@ export const TOOL_PINSAY_RESOLVE_SOURCE = {
     required: ['hash'],
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Resolve a source hash',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_DOCTOR = {
@@ -365,6 +435,13 @@ export const TOOL_PINSAY_DOCTOR = {
     },
     additionalProperties: false,
   },
+  annotations: {
+    title: 'Check the PinSay install',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
+  },
 } as const;
 
 export const TOOL_PINSAY_LIST_PROJECTS = {
@@ -376,6 +453,13 @@ export const TOOL_PINSAY_LIST_PROJECTS = {
     type: 'object',
     properties: {},
     additionalProperties: false,
+  },
+  annotations: {
+    title: 'List configured projects',
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false,
   },
 } as const;
 

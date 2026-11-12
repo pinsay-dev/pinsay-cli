@@ -135,3 +135,16 @@ test('mcp: every sample input contains valid required fields for its schema', ()
     }
   }
 });
+
+test('every tool carries the five MCP annotations (P2.6)', () => {
+  for (const tool of ALL_TOOLS) {
+    const a = (tool as any).annotations;
+    assert.ok(a, `${tool.name} has annotations`);
+    assert.equal(typeof a.title, 'string');
+    assert.ok(a.title.length > 0 && a.title.length <= 60, `${tool.name} title length`);
+    for (const k of ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint']) {
+      assert.equal(typeof a[k], 'boolean', `${tool.name}.${k}`);
+    }
+    assert.ok(!(a.readOnlyHint && a.destructiveHint), `${tool.name}: read-only cannot be destructive`);
+  }
+});
