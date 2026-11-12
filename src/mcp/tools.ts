@@ -16,10 +16,10 @@ import { mapEnvironmentToString } from '../apply/environment.js';
 import { fetchMemberRules } from '../apply/member-rules.js';
 import { isStaged, commitAll, headSha, getRemoteUrl, commitUrlFor, getUserEmail } from '../apply/git.js';
 import { findRepoRoot, readConfig, resolveProject, listProjects } from '../config.js';
-import { fetchStatuses, resolveStatus, unknownStatusError, statusJson } from '../statuses.js';
+import { fetchStatuses, resolveStatus, unknownStatusError, statusJson, type StatusCatalogItem } from '../statuses.js';
 import { parseCommentNumber, invalidNumberMessage, fetchCommentByNumber, CommentNotFoundError } from '../lib/comment-ref.js';
 import { resolveModelsFromArgs, modelsBody, ModelsError, type AiModelEntry } from '../apply/models.js';
-import type { ApplyClientContext, ApplyPageDto, PageContextDto, SavedCommentMedia, SavedMedia } from '../apply/types.js';
+import type { AiRuleApplyDto, ApplyClientContext, ApplyPageDto, PageContextDto, SavedCommentMedia, SavedMedia } from '../apply/types.js';
 
 export type McpContext = {
   cwd: string;
@@ -265,6 +265,26 @@ export function reshapeComment(raw: any, page?: any, saved?: SavedCommentMedia |
   };
 }
 
+/** One item of `pinsay_list_comments` from a `view=summary` API item (also read by the hosted-server parity fixtures). */
+export function summaryItem(item: any, catalog: StatusCatalogItem[]): any {
+  return {
+    number: item.number,
+    internalId: item.id,
+    status: item.status,
+    ...statusJson(item, catalog),
+    environment: item.environment,
+    body: item.body ?? '',
+    untrusted: {
+      body: item.body ?? '',
+    },
+    route: item.route ?? null,
+    sourcePath: item.sourcePath ?? null,
+    authorName: item.authorName ?? null,
+    authorKind: authorKindOf(item.authorKind),
+    createdAt: item.createdAt,
+  };
+}
+
 export async function handleListComments(
   args: {
     status?: string;
@@ -296,22 +316,7 @@ export async function handleListComments(
   const res = await api<any>(ctx.server, url, { token: ctx.token });
 
   const rawItems: any[] = res?.items ?? [];
-  const items = rawItems.map((item: any) => ({
-    number: item.number,
-    internalId: item.id,
-    status: item.status,
-    ...statusJson(item, catalog),
-    environment: item.environment,
-    body: item.body ?? '',
-    untrusted: {
-      body: item.body ?? '',
-    },
-    route: item.route ?? null,
-    sourcePath: item.sourcePath ?? null,
-    authorName: item.authorName ?? null,
-    authorKind: authorKindOf(item.authorKind),
-    createdAt: item.createdAt,
-  }));
+  const items = rawItems.map((item: any) => summaryItem(item, catalog));
 
   const totalPages = res?.pagination?.totalPages ?? 1;
   const actualPage = res?.pagination?.pageNumber ?? page;
@@ -346,16 +351,59 @@ export async function handleGetQueue(
   if (envNum !== undefined) queryParts.push(`environment=${envNum}`);
   const qs = `?${queryParts.join('&')}`;
 
-  let rawItems: any[] = [];
+  let res: any;
   let note: string | undefined;
-  let apiParts: ReturnType<typeof sharedFromApi> = null;
+  let memberRules: AiRuleApplyDto[] = [];
 
   try {
-    const res = await api<any>(
+    res = await api<any>(
       ctx.server,
       `/api/admin/projects/${encodeURIComponent(ctx.project)}/apply-queue${qs}&shape=shared`,
       { token: ctx.token },
     );
+  } catch (err: any) {
+    if (err instanceof ApiError && err.code === 403) {
+      note = 'Note: predefined-action prompts need an admin key';
+      const summaryQuery = `view=summary${qs ? `&${qs.slice(1)}` : ''}`;
+      res = await api<any>(
+        ctx.server,
+        `/api/projects/${encodeURIComponent(ctx.project)}/comments?${summaryQuery}`,
+        { token: ctx.token },
+      );
+      memberRules = await fetchMemberRules({ server: ctx.server, project: ctx.project, token: ctx.token });
+    } else {
+      throw err;
+    }
+  }
+
+  const root = typeof ctx.cwd === 'string' && ctx.cwd ? ctx.cwd : undefined;
+  if (root) await pruneMedia(root);
+  return queueResult(res, commitStyle, note, {
+    memberRules,
+    extraRules: projectCtx.aiRules ?? [],
+    saveItem: (raw) => saveIfRooted(raw, { root, projectKey: ctx.project, server: ctx.server, token: ctx.token }),
+  });
+}
+
+/**
+ * The `pinsay_get_queue` result from the API response: the admin apply-queue (`shape=shared`) response, or, when
+ * `note` is set (the 403 fallback), the `view=summary` list response plus the member's rules. `saveItem` saves an
+ * item's media to disk and returns where (default: nothing saved). Also read by the hosted-server parity fixtures.
+ */
+export async function queueResult(
+  res: any,
+  commitStyle: 'single' | 'separate',
+  note?: string,
+  opts: {
+    memberRules?: AiRuleApplyDto[];
+    extraRules?: AiRuleApplyDto[];
+    saveItem?: (raw: any) => Promise<SavedCommentMedia | null | undefined>;
+  } = {},
+): Promise<any> {
+  let rawItems: any[] = [];
+  let apiParts: ReturnType<typeof sharedFromApi> = null;
+
+  if (!note) {
     apiParts = sharedFromApi(res, (res?.items ?? []).length);
     const pages: Record<string, ApplyPageDto> = res?.pages ?? {};
     const pageContexts: Record<string, PageContextDto> = res?.pageContexts ?? {};
@@ -373,39 +421,27 @@ export async function handleGetQueue(
         pageContext,
       };
     });
-  } catch (err: any) {
-    if (err instanceof ApiError && err.code === 403) {
-      note = 'Note: predefined-action prompts need an admin key';
-      const summaryQuery = `view=summary${qs ? `&${qs.slice(1)}` : ''}`;
-      const res = await api<any>(
-        ctx.server,
-        `/api/projects/${encodeURIComponent(ctx.project)}/comments?${summaryQuery}`,
-        { token: ctx.token },
-      );
-      const memberRules = await fetchMemberRules({ server: ctx.server, project: ctx.project, token: ctx.token });
-      rawItems = (res?.items ?? []).map((item: any) => ({
-        id: item.id,
-        number: item.number,
-        status: item.status,
-        environment: item.environment,
-        body: item.body ?? '',
-        authorName: item.authorName ?? null,
-        authorKind: authorKindOf(item.authorKind),
-        createdAt: item.createdAt ?? '',
-        element: {
-          selector: item.selector ?? null,
-          snapshot: item.snapshot ?? null,
-          sourcePath: item.sourcePath ?? null,
-        },
-        replies: [],
-        pickedActions: [],
-        aiRules: memberRules,
-        isBugReport: false,
-        page: item.route ? { route: item.route } : undefined,
-      }));
-    } else {
-      throw err;
-    }
+  } else {
+    rawItems = (res?.items ?? []).map((item: any) => ({
+      id: item.id,
+      number: item.number,
+      status: item.status,
+      environment: item.environment,
+      body: item.body ?? '',
+      authorName: item.authorName ?? null,
+      authorKind: authorKindOf(item.authorKind),
+      createdAt: item.createdAt ?? '',
+      element: {
+        selector: item.selector ?? null,
+        snapshot: item.snapshot ?? null,
+        sourcePath: item.sourcePath ?? null,
+      },
+      replies: [],
+      pickedActions: [],
+      aiRules: opts.memberRules ?? [],
+      isBugReport: false,
+      page: item.route ? { route: item.route } : undefined,
+    }));
   }
 
   const parts =
@@ -425,16 +461,14 @@ export async function handleGetQueue(
     })),
   }));
 
-  const root = typeof ctx.cwd === 'string' && ctx.cwd ? ctx.cwd : undefined;
-  if (root) await pruneMedia(root);
   const items = [];
   for (const raw of rawItems) {
-    const saved = await saveIfRooted(raw, { root, projectKey: ctx.project, server: ctx.server, token: ctx.token });
+    const saved = opts.saveItem ? await opts.saveItem(raw) : null;
     items.push(partitionItem(raw, saved));
   }
   const result: any = {
     commitStyle,
-    shared: withExtraRules(parts.shared, projectCtx.aiRules ?? []),
+    shared: withExtraRules(parts.shared, opts.extraRules ?? []),
     items,
   };
   if (note) {
