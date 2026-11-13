@@ -24,7 +24,8 @@ function osLabel(ua: string): string | null {
 
 export function browserLabel(ua: unknown): string | null {
   if (typeof ua !== 'string' || ua.trim() === '') return null;
-  const s = ua.slice(0, 512);
+  // Printable ASCII only, so the JS and .NET regex engines (\b, ., line terminators) see the same text.
+  const s = ua.slice(0, 512).replace(/[^\x20-\x7E]/g, ' ');
   let browser: string | null = null;
   for (const [name, re] of BROWSERS) {
     const m = re.exec(s);
