@@ -6,6 +6,7 @@ import { formatStepRecordingSection } from './steps.js';
 import { referenceKey, stepPaths } from './media.js';
 import { referencedCommentsOf } from './projection.js';
 import { externalIssueTag } from '../lib/external-issue.js';
+import { browserLabel } from './browser.js';
 import { promptRef, sharedFromParts, sortRules, withExtraRules } from './shared.js';
 import { figmaLines, figmaSpecsText, parseFigmaCode, safeFigma } from './figma.js';
 import type {
@@ -444,6 +445,9 @@ export function buildApplyPrompt(
     if (vw !== null && vh !== null) {
       lines.push(`Screen: ${safeDevice ? `${safeDevice} ` : ''}${vw}×${vh}`);
     }
+    // Built only from fixed browser/OS names and digits (browser.ts), so safe outside the untrusted fence.
+    const browser = browserLabel(item.element?.userAgent);
+    if (browser) lines.push(`Browser: ${browser}`);
 
     // Turn the stamped hash into something the agent can act on. Without this it sees an opaque
     // 8-hex string and has to guess which file to open.

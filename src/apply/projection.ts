@@ -4,6 +4,7 @@ import { isStepRecording } from './steps.js';
 import { statusJson } from '../statuses.js';
 import { formatEnvironment } from './environment.js';
 import { promptRef } from './shared.js';
+import { browserLabel } from './browser.js';
 import type {
   AiCommentView,
   AiSharedItemView,
@@ -110,6 +111,7 @@ export function toAiCommentView(raw: any, page?: any, saved?: SavedCommentMedia 
   const elementRaw = raw?.element || {};
   const element: AiElementView = {
     appliedCssRules: elementRaw.appliedCssRules ?? null,
+    browser: browserLabel(elementRaw.userAgent),
     classes: elementRaw.classes ?? null,
     deviceType: elementRaw.deviceType ?? page?.device ?? null,
     pageTitle: elementRaw.pageTitle ?? page?.title ?? null,

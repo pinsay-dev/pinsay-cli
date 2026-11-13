@@ -8,6 +8,7 @@ import { exitCodeFor } from '../commands/doctor.js';
 import { BUILD_CLI_VERSION } from '../build-constants.js';
 import { authorKindOf, visitorTag } from '../apply/author-kind.js';
 import { toAiCommentView, referencedCommentsOf, referencedProjectsOf } from '../apply/projection.js';
+import { browserLabel } from '../apply/browser.js';
 import { loadProjectContext } from '../apply/context.js';
 import { deleteCommentMedia, normalizeMedia, pruneMedia, saveIfRooted, stepPaths } from '../apply/media.js';
 import { promptRef, sharedFromApi, sharedFromParts, withExtraRules } from '../apply/shared.js';
@@ -88,6 +89,7 @@ function pickElement(raw: any, screenshotPath: string | null = null): Record<str
     viewportWidth: raw?.viewportWidth ?? null,
     viewportHeight: raw?.viewportHeight ?? null,
     deviceType: raw?.deviceType ?? null,
+    browser: browserLabel(raw?.userAgent),
     screenshotUrl: raw?.screenshotUrl ?? null,
     screenshotPath,
   };
@@ -415,11 +417,14 @@ export async function queueResult(
         pageContextId !== undefined && pageContextId !== null
           ? pageContexts[String(pageContextId)]
           : undefined;
-      return {
-        ...item,
-        page,
-        pageContext,
-      };
+      const uaRef = page?.uaRef;
+      const ua =
+        typeof item?.element?.userAgent === 'string'
+          ? item.element.userAgent
+          : uaRef && typeof res?.userAgents?.[uaRef] === 'string'
+          ? res.userAgents[uaRef]
+          : null;
+      return { ...item, ...(ua ? { element: { ...(item?.element ?? {}), userAgent: ua } } : {}), page, pageContext };
     });
   } else {
     rawItems = (res?.items ?? []).map((item: any) => ({

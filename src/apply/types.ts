@@ -82,6 +82,7 @@ export type PageContextDto = {
 
 export type QueueItemElement = {
   pageRef?: string | null;
+  userAgent?: string | null;
   selector?: string | null;
   snapshot?: string | null;
   sourcePath?: string | null;
@@ -206,6 +207,7 @@ export type UntrustedString = {
 
 export type AiElementView = {
   appliedCssRules: any;
+  browser: string | null;
   classes: any;
   deviceType: string | null;
   pageTitle: string | null;

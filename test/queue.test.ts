@@ -553,3 +553,28 @@ test('fetchQueueShared 403 summary fallback carries figma (QA-BUG-01)', async ()
     await stub.close();
   }
 });
+
+test('fetchQueueShared joins the page uaRef into the item user agent, and the prompt shows only the label', async () => {
+  const fixture = JSON.parse(readFileSync(join(__dirname, 'fixtures/apply-queue.json'), 'utf8'));
+  const stub = await stubServer((req, res) => {
+    if (req.method === 'GET' && req.url?.startsWith('/api/admin/projects/my-project/apply-queue')) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ isSuccess: true, data: fixture }));
+      return;
+    }
+    res.writeHead(404, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ isSuccess: false, message: 'not found' }));
+  });
+  try {
+    const { items } = await fetchQueueShared({ server: stub.url, project: 'my-project', token: 'admin-token', cwd: '/tmp' });
+    assert.equal(items[0].element.userAgent, fixture.userAgents.u1);
+    const prompt = buildApplyPrompt(
+      items,
+      { productName: 'PinSay', projectName: 'x', projectKey: 'my-project', commitStyle: 'Single', stack: {} } as any,
+    );
+    assert.ok(prompt.includes('Browser: iOS 18'));
+    assert.ok(!prompt.includes('Mozilla'));
+  } finally {
+    await stub.close();
+  }
+});

@@ -95,6 +95,7 @@ test('toAiCommentView emits exactly the whitelisted keys and drops sensitive fie
 
   const expectedElementKeys = [
     'appliedCssRules',
+    'browser',
     'classes',
     'deviceType',
     'pageTitle',
@@ -115,6 +116,7 @@ test('toAiCommentView emits exactly the whitelisted keys and drops sensitive fie
 
   assert.deepEqual(Object.keys(projected).sort(), expectedTopLevelKeys);
   assert.deepEqual(Object.keys(projected.element).sort(), expectedElementKeys);
+  assert.equal(projected.element.browser, 'Chrome 120');
   assert.deepEqual(Object.keys(projected.replies[0]).sort(), expectedReplyKeys);
   assert.deepEqual(Object.keys(projected.pickedActions[0]).sort(), expectedPickedActionKeys);
   assert.deepEqual(Object.keys(projected.aiRules[0]).sort(), ['isPersonal', 'priority', 'prompt', 'roleName', 'scope', 'title']);

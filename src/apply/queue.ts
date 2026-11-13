@@ -77,6 +77,10 @@ export async function fetchQueueShared(
     const mapped = items.map((item: any): QueueItem => {
       const pageRef = item?.element?.pageRef;
       const page: ApplyPageDto | undefined = pageRef ? pages[pageRef] : undefined;
+      const uaRef = page?.uaRef;
+      const userAgent: string | null =
+        (typeof item?.element?.userAgent === 'string' ? item.element.userAgent : null) ??
+        (uaRef && typeof res?.userAgents?.[uaRef] === 'string' ? res.userAgents[uaRef] : null);
       const pageContextId = item?.pageContextId;
       const pageContext: PageContextDto | undefined =
         pageContextId !== undefined && pageContextId !== null
@@ -98,6 +102,7 @@ export async function fetchQueueShared(
         createdAt: item.createdAt ?? '',
         element: {
           pageRef: pageRef ?? null,
+          userAgent,
           selector: item.element?.selector ?? null,
           snapshot: item.element?.snapshot ?? null,
           sourcePath: item.element?.sourcePath ?? null,
