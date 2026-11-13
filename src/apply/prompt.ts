@@ -420,6 +420,31 @@ export function buildApplyPrompt(
     );
     lines.push(`Element: selector=${sel} sourcePath=${src} classes=${clsStr}`);
 
+    // Server-computed metadata like the Language line above — re-sanitized to a bare token and
+    // plain numbers, kept outside the untrusted fence. Same source fields as the --json
+    // projection (projection.ts): element values first, page viewport/device as the fallback.
+    const safeDevice = String(item.element?.deviceType ?? item.page?.device ?? '')
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '')
+      .slice(0, 16);
+    const elVw = item.element?.viewportWidth;
+    const elVh = item.element?.viewportHeight;
+    const vw =
+      typeof elVw === 'number' && Number.isFinite(elVw)
+        ? elVw
+        : item.page?.viewport
+        ? parseInt(String(item.page.viewport).split('x')[0], 10) || null
+        : null;
+    const vh =
+      typeof elVh === 'number' && Number.isFinite(elVh)
+        ? elVh
+        : item.page?.viewport
+        ? parseInt(String(item.page.viewport).split('x')[1], 10) || null
+        : null;
+    if (vw !== null && vh !== null) {
+      lines.push(`Screen: ${safeDevice ? `${safeDevice} ` : ''}${vw}×${vh}`);
+    }
+
     // Turn the stamped hash into something the agent can act on. Without this it sees an opaque
     // 8-hex string and has to guess which file to open.
     const resolved = opts?.resolveSource?.(item.element?.sourcePath);
