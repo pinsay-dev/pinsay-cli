@@ -182,9 +182,7 @@ const MODELS_PROPERTY = {
   type: 'array',
   maxItems: 8,
   description:
-    'ALWAYS pass this: EVERY model that worked on the item, each with its role. Include the planner/reviewer ' +
-    '(your own model id) and every worker model you delegated to (role "implementer"). Use exact model ids, ' +
-    'not aliases like "haiku"/"sonnet". With one model and no delegation, pass just yours as implementer.',
+    'Every model that worked on the item, each with its role: planner, implementer or reviewer. Exact model ids (e.g. "claude-opus-5-5"), not aliases such as "haiku" or "sonnet". Up to 8.',
   items: {
     type: 'object',
     properties: {
@@ -227,14 +225,12 @@ export const TOOL_PINSAY_MARK_APPLIED = {
       tool: {
         type: 'string',
         description:
-          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). ALWAYS pass this ' +
-          'explicitly — it falls back to the tool recorded at init if omitted, which is wrong the moment a ' +
-          'different tool applies a comment on the same project later.',
+          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). Optional; a default label is recorded when omitted.',
       },
       model: {
         type: 'string',
         description:
-          'Legacy single model id (role unset); prefer `models`. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
+          'Legacy single model id, recorded without a role; superseded by models. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
       },
       models: MODELS_PROPERTY,
     },
@@ -285,14 +281,12 @@ export const TOOL_PINSAY_COMMIT_AND_MARK = {
       tool: {
         type: 'string',
         description:
-          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). ALWAYS pass this ' +
-          'explicitly — it falls back to the tool recorded at init if omitted, which is wrong the moment a ' +
-          'different tool applies a comment on the same project later.',
+          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). Optional; a default label is recorded when omitted.',
       },
       model: {
         type: 'string',
         description:
-          'Legacy single model id (role unset); prefer `models`. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
+          'Legacy single model id, recorded without a role; superseded by models. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
       },
       models: MODELS_PROPERTY,
     },
@@ -333,14 +327,12 @@ export const TOOL_PINSAY_REPLY = {
       tool: {
         type: 'string',
         description:
-          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). ALWAYS pass this ' +
-          'explicitly — it falls back to the tool recorded at init if omitted, which is wrong the moment a ' +
-          'different tool applies a comment on the same project later.',
+          'The AI tool posting this reply (e.g. "claude-code", "opencode", "cursor"). Optional; a default label is recorded when omitted.',
       },
       model: {
         type: 'string',
         description:
-          'Legacy single model id (role unset); prefer `models`. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
+          'Legacy single model id, recorded without a role; superseded by models. Exact id, not an alias (e.g. "claude-sonnet-5-5", "gpt-5.2").',
       },
       models: MODELS_PROPERTY,
     },
