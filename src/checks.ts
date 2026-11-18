@@ -10,6 +10,7 @@ import { readStamp } from './lib/skill-stamp.js';
 import { skillFilesFor } from './lib/skill-paths.js';
 import { stackFileRelPath } from './stack/stackfile.js';
 import { resolveApiKey, sourceLabel } from './credentials.js';
+import { clientHeaders } from './client-headers.js';
 import { excludeBlockStatus, trackedPinsayFiles } from './lib/git-exclude.js';
 import { resolveServer } from './server.js';
 import { hasPinsayViteImport } from './lib/vite-import.js';
@@ -78,7 +79,7 @@ async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Pr
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, { ...init, headers: { ...clientHeaders(), ...(init?.headers as Record<string, string> | undefined) }, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }

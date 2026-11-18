@@ -1,3 +1,5 @@
+import { clientHeaders } from './client-headers.js';
+
 export class ApiError extends Error {
     /** `retryAfter`: seconds from the `Retry-After` header, set only on HTTP 429 when the server sent one. */
     constructor(public code: number, message: string, public retryAfter?: number) {
@@ -76,7 +78,7 @@ export async function api<T>(server: string, path: string, options: { method?: s
 
 async function request<T>(server: string, path: string, options: { method?: string, body?: any, token?: string } = {}): Promise<T> {
     const url = `${server.replace(/\/$/, '')}${path}`;
-    const headers: Record<string, string> = { 'Accept': 'application/json' };
+    const headers: Record<string, string> = { ...clientHeaders(), 'Accept': 'application/json' };
     if (options.token) headers['Authorization'] = `Bearer ${options.token}`;
     if (options.body) headers['Content-Type'] = 'application/json';
     

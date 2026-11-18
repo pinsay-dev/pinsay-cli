@@ -12,6 +12,7 @@ import { BUILD_CLI_VERSION } from './build-constants.js';
 import { reportFatal } from './errors.js';
 import { resolveServer, serverSettingError } from './server.js';
 import { setColorOverride } from './ui/style.js';
+import { setClientCommand } from './client-headers.js';
 
 function parseArgs(args: string[]) {
     const parsed: Record<string, string | boolean> = {};
@@ -566,6 +567,7 @@ function exitHelp(command: string, parsed: Record<string, string | boolean>): ne
 async function main() {
     const { parsed, positionals } = parseArgs(argv.slice(2));
     const command = positionals[0];
+    setClientCommand(command);
 
     // Before anything prints: with --no-color even a forced colour environment stays plain.
     if (parsed['no-color']) setColorOverride(false);
