@@ -33,7 +33,17 @@ test('externalIssueTag refuses Jira keys that do not match the pattern', () => {
   }
 });
 
-test('externalIssueTag ignores providers other than github and jira', () => {
+test('externalIssueTag shows [ClickUp #id] for a ClickUp task link', () => {
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'clickup', key: '86b2x9a1c', state: 'open' } }), '[ClickUp #86b2x9a1c]');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'clickup', key: 'DEV-104', state: 'open' } }), '[ClickUp #DEV-104]');
+});
+
+test('externalIssueTag refuses ClickUp keys that do not match the pattern', () => {
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'clickup', key: 'a b', state: 'open' } }), '');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'clickup', state: 'open' } }), '');
+});
+
+test('externalIssueTag ignores providers other than github, jira and clickup', () => {
   assert.equal(externalIssueTag({ externalIssue: { provider: 'linear', key: 'WEB-123', state: 'open' } }), '');
 });
 
