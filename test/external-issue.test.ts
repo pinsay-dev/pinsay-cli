@@ -43,7 +43,13 @@ test('externalIssueTag refuses ClickUp keys that do not match the pattern', () =
   assert.equal(externalIssueTag({ externalIssue: { provider: 'clickup', state: 'open' } }), '');
 });
 
-test('externalIssueTag ignores providers other than github, jira and clickup', () => {
+test('externalIssueTag shows [Fareeqy #tsk-id] for a Fareeqy task link', () => {
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'fareeqy', key: 'tsk-8f2a91', state: 'open' } }), '[Fareeqy #tsk-8f2a91]');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'fareeqy', key: '8f2a91', state: 'open' } }), '');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'fareeqy', state: 'open' } }), '');
+});
+
+test('externalIssueTag ignores providers other than github, jira, clickup and fareeqy', () => {
   assert.equal(externalIssueTag({ externalIssue: { provider: 'linear', key: 'WEB-123', state: 'open' } }), '');
 });
 
