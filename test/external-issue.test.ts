@@ -49,7 +49,13 @@ test('externalIssueTag shows [Fareeqy #tsk-id] for a Fareeqy task link', () => {
   assert.equal(externalIssueTag({ externalIssue: { provider: 'fareeqy', state: 'open' } }), '');
 });
 
-test('externalIssueTag ignores providers other than github, jira, clickup and fareeqy', () => {
+test('externalIssueTag shows [Mudeer #PIN-6] for a Mudeer task link', () => {
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'mudeer', key: 'PIN-6', state: 'open' } }), '[Mudeer #PIN-6]');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'mudeer', key: 'PIN6', state: 'open' } }), '');
+  assert.equal(externalIssueTag({ externalIssue: { provider: 'mudeer', state: 'open' } }), '');
+});
+
+test('externalIssueTag ignores providers other than github, jira, clickup, fareeqy and mudeer', () => {
   assert.equal(externalIssueTag({ externalIssue: { provider: 'linear', key: 'WEB-123', state: 'open' } }), '');
 });
 
