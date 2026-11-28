@@ -65,6 +65,13 @@ Full guides: https://pinsay.dev/docs/ · Issues: https://github.com/pinsay-dev/p
 
 ## Changelog
 
+### 1.2.0
+
+- Task pills: a comment linked to a ClickUp, Fareeqy or Mudeer task is tagged (for example `[Mudeer …]`) in `list`, `get` and the apply prompt's comment heading.
+- The apply prompt shows the comment's `Screen:` size and `Browser:` line (`element.browser`); `get --json` carries the browser label.
+- The MCP tools carry annotations (read-only, destructive and open-world hints) and descriptions that describe only the tool. `get-comment` marks captured element and page data as untrusted.
+- The CLI sends its client name, version, command and time zone as request headers (channel usage).
+
 ### 1.1.0
 
 - New `pinsay steps` command: turns a recorded step sequence (Record → Steps) into a prompt for your AI tool, with four targets (`--target agent|test|guide|repro`; default `agent`, a plain agent prompt; `--framework` and `--language` apply to `test`). The MCP tool `pinsay_get_step_sequence` takes the same `target`.
