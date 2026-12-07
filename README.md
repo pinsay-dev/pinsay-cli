@@ -1,5 +1,7 @@
 # @pinsay/cli
 
+English | [العربية](README.ar.md)
+
 Formerly `pinsay-cli`: that name still works and runs this package.
 
 Command-line tool for [PinSay](https://pinsay.dev) — wire element-level feedback into your app, then let your AI coding tool apply the fixes.
